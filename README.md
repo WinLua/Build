@@ -23,6 +23,14 @@ The sample's `after_build` hook calls `modules/receipt.lua`. Receipts include th
 
 The sample is deliberately small. Production pipelines should also record dependency revisions, compiler identity, flags, build image digests and test reports, and sign artifacts when required.
 
+## Software inventory
+
+`xmake wlbuild-sbom` ties a CycloneDX SBOM to an existing build receipt and
+artifact. A project-owned manifest supplies the component inventory and its
+coverage. `--scan` adds a Grype report from an existing local database.
+The optional `winlua.sbom` Xrepo package exposes the same commands outside
+this checkout. [Usage and release evidence](sbom/README.md)
+
 ## Remote acceptance
 
 With [Infra](https://github.com/WinLua/Infra) and Build checked out side by side, run the following from Infra after bootstrapping an Ubuntu host named lab.
@@ -32,3 +40,11 @@ lua infra.lua run lab ../Build/tests/ubuntu.lua
 ```
 
 The Lua job performs an anonymous checkout of the pinned smoke-project revision on the worker, tests the platform mapping and C target, prints the receipt and removes its temporary checkout. The test does not retain a build artifact or require GitHub authentication. Update its revision deliberately when testing a different build definition.
+
+## Xrepo
+
+After registering the WinLua package repository, install `winlua.build` and
+activate its package environment. Run `winlua-build TARGET` in a project with
+XMake tests. The package exposes its reusable Lua modules through
+`WINLUA_BUILD_ROOT`. Consumer projects can import `modules.receipt` and
+`modules.platform` from that directory.
