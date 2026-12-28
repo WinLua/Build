@@ -1,0 +1,10 @@
+{
+  "artifact": "cpu-smoke",
+  "built_at_utc": "2026-12-28T19:52:10Z",
+  "mode": "release",
+  "platform": "linux-arm64",
+  "schema": 1,
+  "sha256": "b37053910859b10f6d688202d0bd67ef783be00a0230d1137545af798656a9bb",
+  "source_revision": "d65a5e39a445a8a0f838794a18107f4f8d19ec8c",
+  "target": "cpu-smoke"
+}

@@ -13,7 +13,7 @@ XMake controls build configuration, compilation and tests. Xrepo resolves depend
 
 | Target | XMake platform and architecture | Verification |
 | --- | --- | --- |
-| Linux x64 | linux / x86_64 | Native runner needed |
+| Linux x64 | linux / x86_64 | Ubuntu 24.04 x64 VM passed (QEMU emulation) |
 | Linux ARM64 | linux / arm64 | Ubuntu 24.04 ARM64 VM passed |
 | Windows x64 | windows / x86_64 | Native runner needed |
 | Windows ARM64 | windows / arm64 | Native runner needed |
@@ -36,3 +36,5 @@ A controller may build or test locally on any supported host. Deploying to Ubunt
 ## Verification
 
 Run `xmake lua tests/platform.lua` to verify identifier normalization and rejection of unsupported architectures. Run `xmake wlbuild-check` on each native host to exercise the C compiler, test runner and receipt writer. Use an isolated XMake configuration in CI, and retain test results and receipts with the build artifact.
+
+The [ARM64](receipts/linux-arm64.json) and [x64](receipts/linux-x64.json) receipts came from successful Ubuntu 24.04 smoke jobs against the same pinned source. The x64 guest used CPU emulation. These are functional results only.
