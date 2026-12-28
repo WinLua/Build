@@ -22,3 +22,13 @@ On Ubuntu the same commands run with the native compiler. This sample needs no c
 The sample's `after_build` hook calls `modules/receipt.lua`. Receipts include the target, normalized platform, mode, SHA-256, UTC build time and source revision when available. CI may supply `GITHUB_SHA` or `CI_COMMIT_SHA`. The revision is marked `unrecorded` when no commit is available. A receipt does not certify a clean working tree or sign an artifact.
 
 The sample is deliberately small. Production pipelines should also record dependency revisions, compiler identity, flags, build image digests and test reports, and sign artifacts when required.
+
+## Remote acceptance
+
+With [Infra](https://github.com/WinLua/Infra) and Build checked out side by side, run the following from Infra after bootstrapping an Ubuntu host named lab.
+
+```sh
+lua infra.lua run lab ../Build/tests/ubuntu.lua
+```
+
+The Lua job performs an anonymous checkout of the pinned smoke-project revision on the worker, tests the platform mapping and C target, prints the receipt and removes its temporary checkout. The test does not retain a build artifact or require GitHub authentication. Update its revision deliberately when testing a different build definition.

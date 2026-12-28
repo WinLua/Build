@@ -14,7 +14,7 @@ XMake controls build configuration, compilation and tests. Xrepo resolves depend
 | Target | XMake platform and architecture | Verification |
 | --- | --- | --- |
 | Linux x64 | linux / x86_64 | Native runner needed |
-| Linux ARM64 | linux / arm64 | Native runner needed |
+| Linux ARM64 | linux / arm64 | Ubuntu 24.04 ARM64 VM passed |
 | Windows x64 | windows / x86_64 | Native runner needed |
 | Windows ARM64 | windows / arm64 | Native runner needed |
 | macOS Apple Silicon | macosx / arm64 | Native sample build and test passed |
