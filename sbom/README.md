@@ -96,3 +96,89 @@ The CLI test uses a synthetic artifact and deliberately unavailable scanner.
 Tool interoperability checks use local artifacts, a pinned official schema
 validator and a cached Grype database. Native Windows and Linux package
 execution remain platform acceptance tasks.
+
+## Paired inventories (local extension)
+
+The source-only pair.lua entry point binds software and cryptographic
+inventories to one local artifact. It uses the existing bom.lua generator.
+Use Python with jsonschema and referencing (tested with jsonschema 4.26.0).
+Set WINLUA_SCHEMA_DIR to a directory with the three JSON files pinned in
+[validate_schema.py](validate_schema.py) from the
+[CycloneDX 1.6 schema directory](https://github.com/CycloneDX/specification/tree/1.6/schema).
+Validation checks their hashes and resolves references offline.
+
+```sh
+export WINLUA_SCHEMA_PYTHON=/path/to/python
+export WINLUA_SCHEMA_DIR=/path/to/schema
+xmake lua sbom/pair.lua generate build/product.bin evidence-01 receipt.json profile.json
+xmake lua sbom/pair.lua verify build/product.bin evidence-01
+xmake lua sbom/tests/bom.lua
+xmake lua sbom/tests/cli.lua build/cli-test-01
+xmake lua sbom/tests/cbom.lua
+xmake lua sbom/tests/paired.lua build/paired-test-01
+```
+
+Use new directories. In addition to the usual receipt fields, provide a
+source_revision and build_options. The artifact basename and SHA-256 must
+match. Add a crypto object to the reviewed manifest with a coverage string,
+a required array of asset references, and an assets array. Each asset needs
+a unique ref, name, primitive, provider library reference, usage (configured
+or included), and a short evidence statement. TLS is encoded as a protocol.
+Use empty arrays only where the coverage statement explains the absence of
+identified assets. See [CBOM fixtures](tests/cbom.lua) and the
+[standalone consumer](tests/paired.lua).
+
+Use only safe descriptive metadata. Never supply credential material.
+Marker checks catch common mistakes and cannot detect every secret.
+The verifier replays the recorded manifest and compares the component
+graphs and hashes, including the generator and schema validator. Keep the
+matching tool revision. These checks establish internal consistency and
+do not authenticate the publisher. The paired path uses reviewed manifests
+and is independent of the optional catalog and vulnerability commands.
+
+## Reusing the WinLua4 archive and inventory modules
+
+Use WinLua4's XMake for the modules and pass the path to its Lua 5.5.1
+executable as `lua`. The worker writes uncompressed USTAR with fixed
+permissions, timestamps and ownership. Run the independent sample from
+this checkout with a fresh output directory.
+
+```sh
+"$WINLUA4/.cache/xmake" lua sbom/tests/inventory.lua build/example-01 \
+  "$WINLUA4/build/macosx/arm64/release/lua"
+```
+
+A project supplies the reviewed component manifest, source root, receipt
+and two maps. The first maps every logical evidence key to a local file.
+The second selects which keys to package and maps them to relative file
+paths under the source root. An external library or model can appear in
+the evidence without being packaged. Each input key must have a matching
+`winlua:evidence:sha256:<key>` component property.
+
+```lua
+local shared = {rootdir=path.join(os.getenv("WINLUA_BUILD_ROOT"),"sbom")}
+local inventory = import("inventory",shared)
+local archive = import("archive",shared)
+local paired = import("paired",shared)
+local payload = {entry="src/main.lua"}
+local files = {entry=path.join(root,"src/main.lua")}
+local digests = path.join(dir,"runtime-inputs.sha256")
+local artifact = path.join(dir,"sample.tar")
+inventory.write(manifest,files,digests)
+archive.create(lua,root,digests,payload,artifact)
+receipt.target,receipt.artifact,receipt.sha256 = "sample","sample.tar",hash.sha256(artifact)
+paired.generate(artifact,receipt,manifest,path.join(dir,"evidence"))
+local info = inventory.verify(dir,"sample",payload)
+assert(info.names["src/main.lua"])
+```
+
+Use a new directory. Paths use slash-separated ASCII letters, digits,
+dots, underscores, hyphens and plus signs. The builder rejects traversal,
+symlinks in payload paths, duplicates and stale hashes. It sorts by
+logical key and appends runtime-inputs.sha256. Verification reads the
+expected regular files in order, checks headers, checksums, contents
+and padding, and compares the embedded and detached inventory digests.
+Larger members use temporary scratch storage during hashing. The
+returned maps expose software, crypto, edges, files and names for
+project-specific assertions. Only the paired schema check needs Python.
+See [the fixture](tests/inventory.lua) for a complete example.

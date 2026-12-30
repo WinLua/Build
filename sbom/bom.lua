@@ -136,7 +136,7 @@ function generate(receipt, profile, catalog)
     local rootref = "urn:sha256:" .. receipt.sha256:lower()
     local props = coverage_properties(profile.coverage)
     props[#props + 1] = {name="winlua:profile", value=profile.name}
-    for _, k in ipairs({"target", "platform", "mode", "artifact", "source_revision", "built_at_utc"}) do
+    for _, k in ipairs({"target", "platform", "mode", "artifact", "source_revision", "built_at_utc", "build_options"}) do
         if receipt[k] then
             nonempty(receipt[k], "receipt " .. k)
             props[#props + 1] = {name="winlua:receipt:" .. k, value=receipt[k]}
