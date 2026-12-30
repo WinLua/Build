@@ -48,3 +48,9 @@ activate its package environment. Run `winlua-build TARGET` in a project with
 XMake tests. The package exposes its reusable Lua modules through
 `WINLUA_BUILD_ROOT`. Consumer projects can import `modules.receipt` and
 `modules.platform` from that directory.
+
+Projects can also import `modules.source` from this checkout to prepare a
+pinned tar.gz source tree and `modules.stage` to copy a file manifest into a
+test kit. The source helper verifies SHA-256 before extraction and records the
+digest in the prepared tree. The staging helper checks that all inputs exist
+before copying.
